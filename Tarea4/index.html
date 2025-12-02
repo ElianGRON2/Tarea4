@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>MediCcite - Gestión de Pacientes</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .hidden { display: none; }
+        .error { color: red; }
+        .success { color: green; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div id="login-view">
+        <h2>Iniciar Sesión</h2>
+        <input type="text" id="username" placeholder="Usuario"><br><br>
+        <input type="password" id="password" placeholder="Contraseña"><br><br>
+        <button id="btn-login" onclick="login()">Ingresar</button>
+        <p id="login-msg"></p>
+    </div>
+
+    <div id="dashboard-view" class="hidden">
+        <h2>Gestión de Pacientes</h2>
+        <div id="alert-msg"></div>
+        
+        <h3>Nuevo Paciente</h3>
+        <input type="text" id="nombre" placeholder="Nombre Completo">
+        <input type="text" id="cedula" placeholder="Cédula">
+        <button id="btn-guardar" onclick="crearPaciente()">Guardar</button>
+
+        <h3>Listado</h3>
+        <table id="tabla-pacientes">
+            <thead><tr><th>Nombre</th><th>Cédula</th><th>Acciones</th></tr></thead>
+            <tbody id="lista-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if(u === 'admin' && p === '1234') {
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+            } else {
+                document.getElementById('login-msg').className = 'error';
+                document.getElementById('login-msg').innerText = 'Credenciales inválidas';
+            }
+        }
+
+        function crearPaciente() {
+            const nom = document.getElementById('nombre').value;
+            const ced = document.getElementById('cedula').value;
+            
+            if(nom.length > 50) { // Limite
+                mostrarAlerta('Nombre muy largo', 'error');
+                return;
+            }
+            if(!nom || !ced) return;
+
+            const tbody = document.getElementById('lista-body');
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td class="td-nombre">${nom}</td>
+                <td>${ced}</td>
+                <td>
+                    <button class="btn-editar" onclick="editar(this)">Editar</button>
+                    <button class="btn-eliminar" onclick="eliminar(this)">Eliminar</button>
+                </td>
+            `;
+            mostrarAlerta('Paciente registrado', 'success');
+        }
+
+        function eliminar(btn) {
+            if(confirm('¿Seguro?')) {
+                btn.closest('tr').remove();
+                mostrarAlerta('Eliminado correctamente', 'success');
+            }
+        }
+        
+        function editar(btn) {
+            const row = btn.closest('tr');
+            const nuevoNombre = prompt("Nuevo nombre:", row.querySelector('.td-nombre').innerText);
+            if(nuevoNombre) {
+                row.querySelector('.td-nombre').innerText = nuevoNombre;
+                mostrarAlerta('Actualizado', 'success');
+            }
+        }
+
+        function mostrarAlerta(msg, type) {
+            const div = document.getElementById('alert-msg');
+            div.innerText = msg;
+            div.className = type;
+        }
+    </script>
+</body>
+</html>
